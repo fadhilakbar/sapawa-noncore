@@ -59,6 +59,11 @@ localDb.exec(`
     exists_wa INTEGER NOT NULL,
     checked_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
   );
+  CREATE TABLE IF NOT EXISTS wa_jids (
+    phone TEXT PRIMARY KEY,
+    jid TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+  );
   CREATE TABLE IF NOT EXISTS system_logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     level TEXT NOT NULL,

@@ -326,7 +326,7 @@ export const InboxPage: React.FC<{ currentUsername?: string }> = ({ currentUsern
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-30)]">
               Percakapan ({filtered.length})
             </span>
-            <button type="button" onClick={() => setNewChatOpen((o) => !o)} className="btn-ghost text-[11px] py-1 px-2">
+            <button type="button" onClick={() => setNewChatOpen((o) => !o)} className="btn-ghost text-[11px] py-1 px-2 whitespace-nowrap shrink-0">
               {newChatOpen ? 'Tutup' : '+ Chat Baru'}
             </button>
           </div>
@@ -644,7 +644,7 @@ export const InboxPage: React.FC<{ currentUsername?: string }> = ({ currentUsern
               <textarea
                 ref={textareaRef}
                 rows={1}
-                placeholder="Ketik balasan... (Enter kirim, Shift+Enter baris baru)"
+                placeholder="Ketik balasan..."
                 value={reply}
                 onChange={(e) => {
                   setReply(e.target.value);

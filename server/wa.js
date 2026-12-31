@@ -29,8 +29,21 @@ function sleep(ms) {
 }
 
 function toJid(rawPhone) {
-  const norm = normalizePhone(rawPhone);
-  return norm ? `${norm}@s.whatsapp.net` : null;
+  const raw = String(rawPhone || '').trim();
+  if (raw.includes('@')) return raw;
+  const norm = normalizePhone(raw);
+  if (!norm) return null;
+  const mapped = localDb.prepare('SELECT jid FROM wa_jids WHERE phone = ?').get(norm);
+  if (mapped?.jid) return mapped.jid;
+  return `${norm}@s.whatsapp.net`;
+}
+
+function saveJidMapping(phone, jid) {
+  const norm = normalizePhone(phone);
+  if (!norm || !jid) return;
+  localDb.prepare(
+    "INSERT INTO wa_jids (phone, jid, updated_at) VALUES (?, ?, datetime('now', 'localtime')) ON CONFLICT(phone) DO UPDATE SET jid = excluded.jid, updated_at = excluded.updated_at"
+  ).run(norm, jid);
 }
 
 function logMessage(phone, memberName, direction, kind, body, status, errorMessage = null) {
@@ -46,18 +59,28 @@ function applySpintax(text) {
   });
 }
 
-async function verifyWaRegistered(phone, jid) {
-  if (getSetting('antiban_check_jid', 'true') !== 'true') return true;
+async function resolveSendJid(phone, jid) {
+  if (jid.endsWith('@lid')) return jid;
+  if (getSetting('antiban_check_jid', 'true') !== 'true') return jid;
   const cached = localDb.prepare(
     "SELECT exists_wa FROM wa_jid_cache WHERE phone = ? AND datetime(checked_at) > datetime('now', 'localtime', '-7 days')"
   ).get(phone);
-  if (cached) return cached.exists_wa === 1;
+  if (cached?.exists_wa === 1) return jid;
   const res = await sock.onWhatsApp(jid);
   const exists = Array.isArray(res) && res[0]?.exists ? 1 : 0;
   localDb.prepare(
     "INSERT INTO wa_jid_cache (phone, exists_wa, checked_at) VALUES (?, ?, datetime('now', 'localtime')) ON CONFLICT(phone) DO UPDATE SET exists_wa = excluded.exists_wa, checked_at = excluded.checked_at"
   ).run(phone, exists);
-  return exists === 1;
+  if (exists === 1) return jid;
+  if (phone.length >= 13) {
+    const hasIncoming = localDb.prepare("SELECT 1 FROM messages WHERE phone = ? AND direction = 'IN' LIMIT 1").get(phone);
+    if (hasIncoming) {
+      const lidJid = `${phone}@lid`;
+      saveJidMapping(phone, lidJid);
+      return lidJid;
+    }
+  }
+  return null;
 }
 
 async function processQueue() {
@@ -76,8 +99,8 @@ async function processQueue() {
       }
 
       norm = normalizePhone(job.phone);
-      const jid = toJid(norm);
-      if (!jid) throw new Error('Nomor HP tidak valid');
+      const rawJid = toJid(job.phone);
+      if (!rawJid) throw new Error('Nomor HP tidak valid');
 
       if (job.kind !== 'MANUAL') {
         const startH = Number(getSetting('antiban_start_hour', '7'));
@@ -108,8 +131,8 @@ async function processQueue() {
         continue;
       }
 
-      const registered = await verifyWaRegistered(norm, jid);
-      if (!registered) {
+      const jid = await resolveSendJid(norm, rawJid);
+      if (!jid) {
         throw new Error('Nomor tidak terdaftar di WhatsApp');
       }
 
@@ -261,10 +284,13 @@ export async function startWhatsApp() {
       if (type !== 'notify') return;
       for (const msg of messages) {
         if (!msg.message || msg.key.fromMe) continue;
-        const jid = msg.key.remoteJid || '';
-        if (jid.endsWith('@g.us') || jid === 'status@broadcast') continue;
+        const rawJid = msg.key.remoteJid || '';
+        if (rawJid.endsWith('@g.us') || rawJid === 'status@broadcast') continue;
 
-        const phone = jid.split('@')[0];
+        const altJid = msg.key.remoteJidAlt || '';
+        const targetJid = rawJid.endsWith('@lid') && altJid.endsWith('@s.whatsapp.net') ? altJid : rawJid;
+        const phone = targetJid.split('@')[0];
+        saveJidMapping(phone, targetJid);
         const text = (
           msg.message.conversation ||
           msg.message.extendedTextMessage?.text ||

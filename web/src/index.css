@@ -46,6 +46,7 @@ h1, h2, h3, .font-display {
   font-variant-numeric: tabular-nums;
 }
 
+@layer components {
 .panel {
   background: var(--card-30);
   border: 1px solid var(--border-30);
@@ -190,6 +191,7 @@ input[type="checkbox"] {
 
 .btn-danger-ghost:hover {
   background: oklch(0.55 0.16 25 / 0.1);
+}
 }
 
 ::-webkit-scrollbar {
