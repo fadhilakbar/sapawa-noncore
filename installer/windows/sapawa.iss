@@ -40,7 +40,7 @@ Filename: "{app}\nssm.exe"; Parameters: "stop SapaWA"; Flags: runhidden; StatusM
 Filename: "{app}\nssm.exe"; Parameters: "remove SapaWA confirm"; Flags: runhidden
 Filename: "{app}\nssm.exe"; Parameters: "install SapaWA ""{app}\node.exe"" ""{app}\server\index.js"""; Flags: runhidden; StatusMsg: "Memasang layanan Windows SapaWA..."
 Filename: "{app}\nssm.exe"; Parameters: "set SapaWA AppDirectory ""{app}"""; Flags: runhidden
-Filename: "{app}\nssm.exe"; Parameters: "set SapaWA DisplayName ""SapaWA Core Banking Gateway"""; Flags: runhidden
+Filename: "{app}\nssm.exe"; Parameters: "set SapaWA DisplayName ""SapaWA Broadcast Gateway"""; Flags: runhidden
 Filename: "{app}\nssm.exe"; Parameters: "set SapaWA Start SERVICE_AUTO_START"; Flags: runhidden
 Filename: "{app}\nssm.exe"; Parameters: "set SapaWA AppStdout ""{app}\logs\sapawa.log"""; Flags: runhidden
 Filename: "{app}\nssm.exe"; Parameters: "set SapaWA AppStderr ""{app}\logs\sapawa-error.log"""; Flags: runhidden

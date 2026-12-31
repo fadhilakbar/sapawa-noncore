@@ -35,6 +35,8 @@ export const BroadcastPage: React.FC = () => {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [message, setMessage] = useState('');
   const [tplName, setTplName] = useState('');
+  const [tplCat, setTplCat] = useState('BISNIS');
+  const [tplFilter, setTplFilter] = useState('ALL');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -167,7 +169,7 @@ export const BroadcastPage: React.FC = () => {
     if (!tplName.trim() || !message.trim()) return;
     await api('/api/templates', {
       method: 'POST',
-      body: JSON.stringify({ name: tplName, category: 'UMUM', body: message })
+      body: JSON.stringify({ name: tplName, category: tplCat, body: message })
     });
     setTplName('');
     loadTemplates();
@@ -177,6 +179,10 @@ export const BroadcastPage: React.FC = () => {
     await api(`/api/templates/${id}`, { method: 'DELETE' });
     loadTemplates();
   };
+
+  const filteredTemplates = tplFilter === 'ALL'
+    ? templates
+    : templates.filter((t) => t.category === tplFilter);
 
   const groupCols: Column<GroupMember>[] = [
     { key: 'nama', header: 'Nama', render: (m) => <span className="font-medium">{m.nama}</span> },
@@ -357,9 +363,27 @@ export const BroadcastPage: React.FC = () => {
           <h2 className="text-base font-semibold">Komposer Broadcast</h2>
 
           <div className="space-y-2">
-            <label className="block text-xs font-medium text-[var(--muted-30)]">Template Tersimpan</label>
-            <div className="flex flex-wrap gap-1.5">
-              {templates.map((t) => (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="block text-xs font-medium text-[var(--muted-30)]">Template Tersimpan ({filteredTemplates.length})</label>
+              <div className="flex gap-1">
+                {['ALL', 'BISNIS', 'UCAPAN', 'PROMO'].map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setTplFilter(cat)}
+                    className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer ${
+                      tplFilter === cat
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent-10)]'
+                        : 'text-[var(--muted-30)] hover:bg-[var(--surface-30)]'
+                    }`}
+                  >
+                    {cat === 'ALL' ? 'Semua' : cat[0] + cat.slice(1).toLowerCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
+              {filteredTemplates.map((t) => (
                 <div key={t.id} className="inline-flex items-center rounded-md border border-[var(--border-30)] bg-[var(--surface-30)] text-xs">
                   <button type="button" onClick={() => setMessage(t.body)} className="px-2.5 py-1 hover:text-[var(--accent-10)] cursor-pointer">
                     {t.name}
@@ -369,6 +393,9 @@ export const BroadcastPage: React.FC = () => {
                   </button>
                 </div>
               ))}
+              {filteredTemplates.length === 0 && (
+                <span className="text-xs text-[var(--muted-30)]">Belum ada template di kategori ini.</span>
+              )}
             </div>
           </div>
 
@@ -416,8 +443,14 @@ export const BroadcastPage: React.FC = () => {
           </div>
 
           <div className="flex gap-2">
-            <input type="text" placeholder="Simpan sebagai template baru..." value={tplName} onChange={(e) => setTplName(e.target.value)} className="input-ctrl" />
-            <button type="button" onClick={handleSaveTemplate} className="btn-ghost shrink-0 text-xs">Simpan Template</button>
+            <input type="text" placeholder="Nama template baru..." value={tplName} onChange={(e) => setTplName(e.target.value)} className="input-ctrl flex-1 text-xs" />
+            <select value={tplCat} onChange={(e) => setTplCat(e.target.value)} className="input-ctrl w-28 text-xs">
+              <option value="BISNIS">Bisnis</option>
+              <option value="UCAPAN">Ucapan</option>
+              <option value="PROMO">Promo</option>
+              <option value="UMUM">Umum</option>
+            </select>
+            <button type="button" onClick={handleSaveTemplate} className="btn-ghost shrink-0 text-xs">Simpan</button>
           </div>
 
           {(message || attachment) && (

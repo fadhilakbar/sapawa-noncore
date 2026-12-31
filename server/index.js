@@ -10,7 +10,7 @@ if (fs.existsSync(envFile) && typeof process.loadEnvFile === 'function') {
   process.loadEnvFile(envFile);
 }
 
-import { localDb, getSetting, setSetting, getAllSettings, logSystem, normalizePhone, isValidWaPhone } from './db.js';
+import { DEFAULT_TEMPLATES, localDb, getSetting, setSetting, getAllSettings, logSystem, normalizePhone, isValidWaPhone } from './db.js';
 import { authenticateUser, hashPassword, issueToken, verifyToken, requireAdmin, requireAuth, updateOwnPassword } from './auth.js';
 import { buildExcelReport, buildPdfReport, buildContactsTemplateXlsx, parseContactsXlsx } from './export.js';
 import { startWhatsApp, logoutWhatsApp, getWaStatus, enqueueMessage } from './wa.js';
@@ -391,6 +391,15 @@ app.post('/api/templates', (req, res) => {
 app.delete('/api/templates/:id', (req, res) => {
   localDb.prepare('DELETE FROM templates WHERE id = ?').run(Number(req.params.id));
   res.json({ ok: true });
+});
+
+app.post('/api/templates/reset', (_req, res) => {
+  localDb.prepare('DELETE FROM templates').run();
+  const ins = localDb.prepare('INSERT INTO templates (name, category, body) VALUES (?, ?, ?)');
+  for (const t of DEFAULT_TEMPLATES) {
+    ins.run(t.name, t.category, t.body);
+  }
+  res.json(localDb.prepare('SELECT * FROM templates ORDER BY id ASC').all());
 });
 
 app.get('/api/templates-xlsx/contacts', async (_req, res) => {

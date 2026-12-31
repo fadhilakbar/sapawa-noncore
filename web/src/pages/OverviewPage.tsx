@@ -142,6 +142,24 @@ export const OverviewPage: React.FC = () => {
             </div>
           )}
 
+          {wa?.status !== 'CONNECTED' && (
+            <details className="rounded-lg border border-[var(--border-30)] bg-[var(--surface-30)] text-xs text-[var(--muted-30)]">
+              <summary className="px-3.5 py-2.5 font-semibold text-[var(--text-30)] cursor-pointer select-none">
+                Panduan WA Business &amp; Centang Biru (Meta Verified)
+              </summary>
+              <div className="px-3.5 pb-3.5 pt-1 space-y-2 border-t border-[var(--border-30)] leading-relaxed">
+                <div>1. Gunakan <strong>WhatsApp Business App</strong> di HP dengan nomor khusus bisnis (sudah dipakai minimal 1–2 minggu / warm-up).</div>
+                <div>2. Lengkapi profil bisnis: nama resmi, kategori, foto logo, alamat, jam operasional, deskripsi, dan email/website.</div>
+                <div>3. Aktifkan verifikasi 2 langkah (2FA) dan siapkan dokumen usaha (NIB/NPWP/KTP pemilik sesuai nama akun).</div>
+                <div>4. Di WA Business buka <strong>Pengaturan → Meta Verified</strong>, pilih paket bisnis, lalu ikuti verifikasi identitas hingga centang biru aktif.</div>
+                <div>5. Setelah aktif dan profil stabil, baru scan QR di atas untuk menautkan ke SapaWA.</div>
+                <div className="pt-1.5 text-[11px] text-[var(--warn-10)]">
+                  Catatan: Centang biru meningkatkan kepercayaan pelanggan, tapi tidak membuat nomor kebal blokir. Hindari spam ke nomor yang belum mengenal bisnis Anda dan tetap aktifkan jeda anti-ban di menu Pengaturan.
+                </div>
+              </div>
+            </details>
+          )}
+
           <div>
             {wa?.status === 'CONNECTED' ? (
               <button type="button" onClick={handleLogout} className="btn-ghost w-full">Putuskan Sesi Perangkat</button>

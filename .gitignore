@@ -6,4 +6,6 @@ auth_session/
 .env
 installer/windows/stage/
 installer/windows/dist/
+installer/macos/stage/
+installer/macos/dist/
 .DS_Store
