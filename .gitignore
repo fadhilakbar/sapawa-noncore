@@ -8,4 +8,5 @@ installer/windows/stage/
 installer/windows/dist/
 installer/macos/stage/
 installer/macos/dist/
+desktop/build/bin/
 .DS_Store
