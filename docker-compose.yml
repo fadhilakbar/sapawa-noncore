@@ -1,0 +1,26 @@
+services:
+  sapawa:
+    image: ${SAPAWA_IMAGE:-ghcr.io/your-org/sapawa:latest}
+    build: .
+    container_name: sapawa
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${PORT:-8977}:${PORT:-8977}"
+    volumes:
+      - ./data:/app/data
+      - ./auth_session:/app/auth_session
+      - ./server:/app/server
+      - ./web/dist:/app/web/dist
+      - ./extra_modules:/app/server/node_modules
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: sapawa-watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --label-enable --cleanup --interval 300

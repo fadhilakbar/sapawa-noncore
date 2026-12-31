@@ -1,0 +1,9 @@
+node_modules/
+extra_modules/
+web/dist/
+data/
+auth_session/
+.env
+installer/windows/stage/
+installer/windows/dist/
+.DS_Store
