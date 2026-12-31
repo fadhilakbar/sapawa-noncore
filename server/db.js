@@ -5,7 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dataDir = path.join(__dirname, '..', 'data');
+const dataDir = process.env.SAPAWA_DATA_DIR
+  ? path.join(process.env.SAPAWA_DATA_DIR, 'data')
+  : path.join(__dirname, '..', 'data');
 fs.mkdirSync(dataDir, { recursive: true });
 
 export const localDb = new DatabaseSync(path.join(dataDir, 'hub.sqlite'));

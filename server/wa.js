@@ -8,7 +8,9 @@ import { localDb, getSetting, logSystem, normalizePhone } from './db.js';
 import { broadcastWs } from './ws.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const authDir = path.join(__dirname, '..', 'auth_session');
+const authDir = process.env.SAPAWA_DATA_DIR
+  ? path.join(process.env.SAPAWA_DATA_DIR, 'auth_session')
+  : path.join(__dirname, '..', 'auth_session');
 fs.mkdirSync(authDir, { recursive: true });
 
 let sock = null;

@@ -13,6 +13,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
 WizardStyle=modern
+SetupIconFile=..\assets\sapawa.ico
+UninstallDisplayIcon={app}\sapawa.ico
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -23,6 +25,7 @@ Name: "{app}\auth_session"
 Name: "{app}\logs"
 
 [Files]
+Source: "stage\sapawa.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "stage\node.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "stage\nssm.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "stage\package.json"; DestDir: "{app}"; Flags: ignoreversion
@@ -32,8 +35,8 @@ Source: "stage\web\dist\*"; DestDir: "{app}\web\dist"; Flags: ignoreversion recu
 Source: "stage\node_modules\*"; DestDir: "{app}\node_modules"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\Buka SapaWA"; Filename: "http://localhost:8977"
-Name: "{autodesktop}\SapaWA"; Filename: "http://localhost:8977"
+Name: "{group}\Buka SapaWA"; Filename: "http://localhost:8977"; IconFilename: "{app}\sapawa.ico"
+Name: "{autodesktop}\SapaWA"; Filename: "http://localhost:8977"; IconFilename: "{app}\sapawa.ico"
 
 [Run]
 Filename: "{app}\nssm.exe"; Parameters: "stop SapaWA"; Flags: runhidden; StatusMsg: "Memperbarui layanan SapaWA..."

@@ -18,6 +18,7 @@ Pop-Location
 Copy-Item "$RootDir\package.json" "$StageDir\package.json"
 Copy-Item "$RootDir\package-lock.json" "$StageDir\package-lock.json"
 Copy-Item "$RootDir\.env.example" "$StageDir\.env.example"
+Copy-Item "$RootDir\installer\assets\sapawa.ico" "$StageDir\sapawa.ico"
 Copy-Item -Recurse "$RootDir\server" "$StageDir\server"
 New-Item -ItemType Directory -Path "$StageDir\web" | Out-Null
 Copy-Item -Recurse "$RootDir\web\dist" "$StageDir\web\dist"
